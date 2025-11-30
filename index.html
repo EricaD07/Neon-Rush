@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Neon Rush</title>
+<style>
+
+@font-face {
+    font-family: "PressStart2P";
+    src: url("PressStart2P-Regular.ttf") format("truetype");
+}
+ #game {
+      width: 480px;         
+      margin: 0 auto;       
+      text-align: center;   
+ }
+ body {
+        background-color: #001f3f; 
+        font-family: 'Gill Sans', 'Gill Sans MT', Calibri, 'Trebuchet MS', sans-serif;
+        color:white
+ }
+ h1{
+        font-family: "PressStart2P";
+        color: rgb(255, 255, 255);
+        text-align: center;
+        font-weight: bold;
+        font-size: 36px;
+        -webkit-text-stroke: 1px rgb(9, 169, 255);
+ }
+ h2 {
+        font-family: "PressStart2P";
+        color: rgb(255, 215, 18);
+        text-align: center;
+        font-weight: bold;
+        font-size: 30px;
+ }
+ h3{
+        font-family: "Segoe UI";
+        color: rgb(255, 255, 255);
+        text-align: left;
+        font-size: 30px;
+        font-weight: bold;
+ }
+
+ p{
+        font-family: "Segoe UI";
+        color: rgb(255, 255, 255);
+        text-align: left;
+        font-size: 22px;
+ }
+ p2{
+        font-family: "Segoe UI";
+        color: rgb(255, 255, 255);
+        text-align: left;
+        font-size: 15px;
+ }
+
+h4{
+        font-family: "Segoe UI";
+        color: rgb(255, 255, 255);
+        text-align: left;
+        font-size: 15px; 
+        font-weight: bold;
+}
+ 
+ ul{
+        font-family: "Segoe UI";
+        color: rgb(255, 255, 255);
+        text-align: left;
+        font-size: 22px;
+ }
+    nav {
+        background-color: #592c8d;
+        display: flex;
+        justify-content: center;
+        gap: 90px;
+        padding: 20px 0;
+    }
+
+    nav a {
+    color:rgb(255, 215, 18);       
+    text-decoration: none; 
+    font-weight: bold;   
+    font-family: 'PressStart2P', sans-serif; 
+}
+
+nav a:hover {
+    color: #00bbff;    
+}
+
+</style>
+</head>
+<body>
+
+<h1>NEON RUSH</h1>
+
+<nav>
+    <a href="#gameSection">Game</a>
+    <a href="#howToPlay">How to Play</a>
+    <a href="#credits">Credits</a>
+</nav>
+
+
+<section id="gameSection"style="margin-top: 80px;"></section>
+<div id="game"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.9.0/p5.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.9.0/addons/p5.sound.min.js"></script>
+
+<script>
+var gamestart = false;
+var score = 0;
+var lives = 10;
+var pixelFont;
+var gameStartTime;
+
+var highscore = localStorage.getItem('highscore');
+if (highscore === null) {
+    highscore = 0;
+}
+
+var bg1;
+
+//binka
+var binka1, binka2, binka3;
+var binkaposition = 240;           
+var currentBinka;         // which sprite to show
+
+// Arrows
+var arrowLeftScale = 0.19;
+var arrowDownScale = 0.19;
+var arrowRightScale = 0.19;
+
+var arrowdown, arrowleft, arrowright;
+var arrowdownpositionY; 
+var arrowleftpositionY;
+var arrowrightpositionY; 
+
+var arrowLeftHit = false;
+var arrowDownHit = false;
+var arrowRightHit = false;
+
+function preload() {
+  pixelFont = loadFont('PressStart2P-Regular.ttf');
+
+  bg1 = loadImage('City_day.png');
+  bg2 = loadImage('City_night.png');
+    bgCurrent = bg2;
+
+  bgMusic = loadSound("Hear What They Say.mp3");
+
+  arrowdown = loadImage('arrowdown.png');
+  arrowleft = loadImage('arrowleft.png');
+  arrowright = loadImage('arrowright.png');
+
+  binka1 = loadImage('binka1.png'); // middle
+  binka2 = loadImage('binka2.png'); // left
+  binka3 = loadImage('binka3.png'); // right
+    currentBinka = binka1;
+}
+
+
+function setup(){
+    var cnv = createCanvas(480,684);
+    cnv.parent("game");
+
+    arrowdownpositionY  = random(-1400, -1000);
+    arrowleftpositionY  = random(-1000, -600);
+    arrowrightpositionY = random(-400, 0);
+
+}
+
+
+function draw() {
+
+// background
+    image(bgCurrent, 0, 0, width, height);
+
+    if(!gamestart){
+        fill(255);
+        textAlign(CENTER,CENTER);
+        textSize(20);
+        stroke(144, 18, 255);
+        strokeWeight(6);
+        textFont(pixelFont);
+        text("Press 'x' 2 start", width/2, height/2);
+        return;
+    }
+if (millis() - gameStartTime >= 34000) {
+    bgCurrent = bg1; // switch to day
+} else {
+    bgCurrent = bg2; // night until 20s
+}
+//highscore text
+   text("Highscore: " + highscore, 30, 40);
+
+// score line
+    stroke(255);
+    strokeWeight(4);
+    line(0,610,width,610);
+
+// score text
+    textAlign(LEFT);
+    stroke(0);
+    textSize(12);         
+    textFont(pixelFont);
+    fill("white");
+    text("Score:",340,40);
+    text(score,415,40);
+
+//lives text 
+  textAlign(LEFT);
+  text("Lives: " + lives, 340, 70);
+
+ if (lives <= 0) {
+    fill(255);
+        stroke(7, 9, 143);
+        strokeWeight(6);
+    textSize(40);
+    textAlign(CENTER);
+    text("GAME OVER", width/2, height/2);
+    textSize(16);
+    text("Press 'R' to restart", width/2, height/2 + 40);
+    if (bgMusic.isPlaying()) bgMusic.stop();
+
+    if (score > highscore) {
+    highscore = score;
+    localStorage.setItem('highscore', highscore);
+}
+    noLoop(); // stop the game
+    return; // continues code after
+  }
+
+// draw arrows at different y positions
+    image(arrowleft, 120 - (arrowleft.width*arrowLeftScale)/2, arrowleftpositionY, arrowleft.width*arrowLeftScale, arrowleft.height*arrowLeftScale);
+    image(arrowdown, 240 - (arrowdown.width*arrowDownScale)/2, arrowdownpositionY, arrowdown.width*arrowDownScale, arrowdown.height*arrowDownScale);
+    image(arrowright, 360 - (arrowright.width*arrowRightScale)/2, arrowrightpositionY, arrowright.width*arrowRightScale, arrowright.height*arrowRightScale);
+//rescale arrows
+    arrowLeftScale = lerp(arrowLeftScale, 0.19, 0.1);
+    arrowDownScale = lerp(arrowDownScale, 0.19, 0.1);
+    arrowRightScale = lerp(arrowRightScale, 0.19, 0.1);
+// Arrows speed
+    arrowleftpositionY += 7;
+    arrowdownpositionY += 7;
+    arrowrightpositionY += 7;
+
+// reset if off-screen
+if (arrowleftpositionY > height) { 
+    if (!arrowLeftHit) lives--; 
+    arrowleftpositionY = random(-1400, -1000); 
+    arrowLeftHit=false;
+}
+if (arrowdownpositionY > height) { 
+    if (!arrowDownHit) lives--; 
+    arrowdownpositionY = random(-1000, -600); 
+    arrowLeftHit=false;
+}
+if (arrowrightpositionY > height) { 
+    if (!arrowRightHit) lives--; 
+    arrowrightpositionY = random(-400, 0); 
+    arrowRightHit=false;
+}
+
+//binka
+    image(currentBinka, binkaposition - 55, 510, 123, 150);
+
+}
+
+function keyPressed() {
+// play
+    if (key === 'x' && !gamestart) {
+        gamestart = true;
+        gameStartTime = millis(); 
+        
+    if (!bgMusic.isPlaying()) {
+        bgMusic.setVolume(0.5);  
+        bgMusic.loop();      //loop music   
+    }
+}
+
+//restart game
+if (key=='r'){
+    score=0;
+    lives=10;
+    arrowdownpositionY  = random(-1400, -1000);
+    arrowleftpositionY  = random(-1000, -600);
+    arrowrightpositionY = random(-400, 0);
+    gameStartTime = millis();
+    if (!bgMusic.isPlaying()) bgMusic.loop();
+
+    loop();
+}
+
+  //move girl to lane
+  if (key === 'a')  {
+    binkaposition=120;
+    currentBinka=binka2;
+  }
+    if (key === 's')  {
+    binkaposition=240;
+    currentBinka=binka1;
+  }
+    if (key === 'd')  {
+    binkaposition=360;
+    currentBinka=binka3;
+  }
+  
+    // detects
+    if (key == 'a' && arrowleftpositionY > 510 && arrowleftpositionY < 670){
+    score += 5;
+    arrowLeftHit = true;
+    arrowLeftScale += 0.2;
+    }
+    if (key == 's' && arrowdownpositionY > 510 && arrowdownpositionY < 670){
+    score += 5;
+    arrowDownHit = true;
+    arrowDownScale += 0.2;
+    }
+    if (key == 'd' && arrowrightpositionY > 510 && arrowrightpositionY < 670){
+    score += 5;
+    arrowRightHit = true;
+    arrowRightScale += 0.2;
+    }
+}
+</script>
+
+<section id="howToPlay" style="margin-top: 80px;">
+<h2>How to Play</h2>
+
+  <div style="display: flex; gap: 50px; align-items: flex-start; max-width: 1200px; margin: 0 auto;">
+<div style="flex: 1;">
+    <h3>Objective</h3>
+<p>Help dancing Binka hit the arrows on the score line to score points! 
+    <br>You start with 10 lives, so don’t miss too many. 
+    <br>Watch the night sky slowly turn into day as the music loops endlessly, and keep up with the beat. 
+    <br>Can you master the rhythm and beat your highscore?</p>
+
+<h3>Controls</h3>
+    <ul>
+        <li>Press 'x' to start</li>
+        <li>Press A,S,D to move left, middle, and right</li>
+        <li>Press 'r' to restart</li>
+    </ul>   
+
+    <h3>Screenshots</h3>
+ <img src="ss1.png" width="250" height="350" style="margin-right: 20px; margin-bottom: 10px;">
+ <img src="ss2.png" width="250" height="350" style="margin-right: 20px; margin-bottom: 10px;">
+ <img src="ss3.png" width="250" height="350" style="margin-right: 20px;">
+ <img src="ss4.png" width="250" height="350" style="margin-right: 20px;">
+
+</div>
+
+    <div>
+        <h3>Demo Video</p>
+        <video width="110%" controls>
+            <source src="NeonRushDemo.mp4" type="video/mp4">
+        </video>
+
+
+    <section id="credits"></section>
+    <h3>Credits</h3>
+        <p2>Made by: Erica Dionne</p2>
+    <h4>Tools</h4>
+        <p2>- Piskel</p2><br>
+        <p2>- Visual Studio Code</p2><br>
+        <p2>- Photoshop</p2><br>
+        <p2>- Github</p2>
+        
+    <h4>Extra Assets</h4>
+        <p2>- Google Fonts ("Press Start 2P")</p2><br>
+        <p2>- City background: <a href="https://wallpapers.com/background/8-bit-background-gqv1u3rfxtr7sbci.html" style="color: rgb(255, 91, 241);">link</a></p2>
+        <br><p2>- Music: “Hear What They Say” by Kevin MacLeod </p2>
+
+
+    </div>
+
+
+
+</section>
+
+</body>
+</html>
